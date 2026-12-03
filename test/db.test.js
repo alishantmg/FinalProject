@@ -64,6 +64,41 @@ test('users table rejects duplicate email addresses', async () => {
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM users WHERE email = ?').get('jane@example.com').count, 1);
 });
 
+test('get returns null and all returns an empty list when there are no matches', async () => {
+  await db.readyPromise;
+
+  assert.equal(db.prepare('SELECT id FROM users WHERE email = ?').get('missing@example.com'), null);
+  assert.deepEqual(db.prepare('SELECT id FROM users WHERE email LIKE ?').all('missing-%@example.com'), []);
+});
+
+test('vehicle columns use their configured defaults', async () => {
+  await db.readyPromise;
+  const result = db.prepare(`
+    INSERT INTO vehicles (make, model, year, plate, category, daily_rate)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run('Test', 'Defaults', 2025, 'TEST-DEFAULTS', 'Economy', 40);
+
+  assert.deepEqual(db.prepare('SELECT transmission, seats, status FROM vehicles WHERE id = ?').get(result.lastInsertRowid), {
+    transmission: 'Automatic',
+    seats: 5,
+    status: 'Available'
+  });
+});
+
+test('vehicles table rejects duplicate license plates', async () => {
+  await db.readyPromise;
+  const insertVehicle = db.prepare(`
+    INSERT INTO vehicles (make, model, year, plate, category, daily_rate)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+
+  assert.throws(
+    () => insertVehicle.run('Duplicate', 'Vehicle', 2025, 'BC-CR23', 'Economy', 40),
+    /UNIQUE constraint failed: vehicles\.plate/i
+  );
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM vehicles WHERE plate = ?').get('BC-CR23').count, 1);
+});
+
 test('exec changes are persisted and reloaded from disk', async () => {
   await db.readyPromise;
   db.exec("UPDATE vehicles SET status = 'Maintenance' WHERE plate = 'BC-CR23'");
