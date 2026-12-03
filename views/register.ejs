@@ -36,7 +36,7 @@
       <input type="date" name="license_expiry" class="form-control" value="<%= form.license_expiry || '' %>" />
     </div>
     <div class="col-md-6">
-      <label class="form-label">Password * (8+ chars, 1 number)</label>
+      <label class="form-label">Password *</label>
       <input type="password" name="password" class="form-control <%= errors.password ? 'is-invalid' : '' %>" />
       <% if (errors.password) { %><div class="invalid-feedback"><%= errors.password %></div><% } %>
     </div>
