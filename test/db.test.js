@@ -50,6 +50,20 @@ test('undefined parameters bind as SQL NULL', async () => {
   assert.equal(row.value, null);
 });
 
+test('users table rejects duplicate email addresses', async () => {
+  await db.readyPromise;
+  const insertUser = db.prepare(`
+    INSERT INTO users (first_name, last_name, email, password_hash, role)
+    VALUES (?, ?, ?, ?, ?)
+  `);
+
+  assert.throws(
+    () => insertUser.run('Duplicate', 'User', 'jane@example.com', 'hash', 'customer'),
+    /UNIQUE constraint failed: users\.email/i
+  );
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM users WHERE email = ?').get('jane@example.com').count, 1);
+});
+
 test('exec changes are persisted and reloaded from disk', async () => {
   await db.readyPromise;
   db.exec("UPDATE vehicles SET status = 'Maintenance' WHERE plate = 'BC-CR23'");
