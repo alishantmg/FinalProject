@@ -1,0 +1,19 @@
+<%- include('header', { title: 'Booking Confirmed' }) %>
+<div class="card p-5 text-center mx-auto" style="max-width: 600px;">
+  <div class="text-success fs-1 fw-bold mb-2">✓</div>
+  <h2 class="fw-bold">Booking confirmed</h2>
+  <p class="text-muted">Thank you, <%= booking.first_name %>. A confirmation email has been logged for <%= booking.email %>.</p>
+  <table class="table text-start mt-3">
+    <tr><th>Booking Reference</th><td><strong><%= booking.ref_code %></strong></td></tr>
+    <tr><th>Invoice Number</th><td><%= booking.invoice_no %></td></tr>
+    <tr><th>Vehicle</th><td><%= booking.make %> <%= booking.model %> (<%= booking.year %>)</td></tr>
+    <tr><th>Dates</th><td><%= booking.pickup_date %> to <%= booking.return_date %></td></tr>
+    <tr><th>Pick-up Location</th><td><%= booking.pickup_location %></td></tr>
+    <tr><th>Amount Paid</th><td><strong>$<%= booking.total_price.toFixed(2) %></strong> (<%= booking.payment_status %>)</td></tr>
+  </table>
+  <div class="d-flex justify-content-center gap-2 mt-3">
+    <a href="/bookings" class="btn btn-primary">View My Bookings</a>
+    <a href="/invoice/<%= booking.id %>" class="btn btn-outline-dark">Download / Print Invoice</a>
+  </div>
+</div>
+<%- include('footer') %>

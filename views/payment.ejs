@@ -1,0 +1,52 @@
+<%- include('header', { title: 'Payment' }) %>
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="card p-4">
+      <h3 class="fw-bold mb-3">Sandbox Card Payment</h3>
+      <p class="text-muted small">Tip: Use any card number (e.g. <code>4111222233334444</code>) to succeed, or end with <code>0000</code> to test a declined payment. Card numbers are never stored.</p>
+      <% if (paymentError) { %>
+        <div class="alert alert-danger"><%= paymentError %></div>
+      <% } %>
+      <form action="/payment" method="POST">
+        <div class="mb-3">
+          <label class="form-label">Name on card</label>
+          <input type="text" name="card_name" class="form-control <%= errors.card_name ? 'is-invalid' : '' %>" placeholder="Jane Smith" />
+          <% if (errors.card_name) { %><div class="invalid-feedback"><%= errors.card_name %></div><% } %>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Card number</label>
+          <input type="text" name="card_number" class="form-control <%= errors.card_number ? 'is-invalid' : '' %>" placeholder="4111 2222 3333 4444" />
+          <% if (errors.card_number) { %><div class="invalid-feedback"><%= errors.card_number %></div><% } %>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label class="form-label">Expiry (MM/YY)</label>
+            <input type="text" name="expiry" class="form-control <%= errors.expiry ? 'is-invalid' : '' %>" placeholder="12/28" />
+            <% if (errors.expiry) { %><div class="invalid-feedback"><%= errors.expiry %></div><% } %>
+          </div>
+          <div class="col-6">
+            <label class="form-label">CVV</label>
+            <input type="text" name="cvv" class="form-control <%= errors.cvv ? 'is-invalid' : '' %>" placeholder="123" />
+            <% if (errors.cvv) { %><div class="invalid-feedback"><%= errors.cvv %></div><% } %>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary fw-semibold">Pay $<%= pending.total_price.toFixed(2) %></button>
+        <a href="/vehicles/<%= pending.vehicle_id %>" class="btn btn-outline-secondary ms-2">Cancel</a>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card p-4">
+      <h4 class="fw-bold mb-3">Order Summary</h4>
+      <p class="mb-1"><strong>Vehicle:</strong> <%= vehicle.make %> <%= vehicle.model %> (<%= vehicle.year %>)</p>
+      <p class="mb-1"><strong>Dates:</strong> <%= pending.pickup_date %> to <%= pending.return_date %> (<%= pending.days %> days)</p>
+      <p class="mb-1"><strong>Location:</strong> <%= pending.location %></p>
+      <p class="mb-1"><strong>Add-ons:</strong> <%= pending.addons.length ? pending.addons.join(', ') : 'None' %></p>
+      <hr />
+      <div class="d-flex justify-content-between"><span>Subtotal:</span><span>$<%= pending.subtotal.toFixed(2) %></span></div>
+      <div class="d-flex justify-content-between"><span>Tax:</span><span>$<%= pending.tax_amount.toFixed(2) %></span></div>
+      <div class="d-flex justify-content-between fs-5 fw-bold mt-2"><span>Total:</span><span>$<%= pending.total_price.toFixed(2) %></span></div>
+    </div>
+  </div>
+</div>
+<%- include('footer') %>

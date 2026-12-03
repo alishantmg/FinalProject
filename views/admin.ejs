@@ -1,0 +1,115 @@
+<%- include('header', { title: 'Admin Dashboard' }) %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="fw-bold m-0">Admin Dashboard</h2>
+  <a href="/admin/export" class="btn btn-success">Export Bookings CSV</a>
+</div>
+
+<form method="GET" action="/admin" class="card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label small">From Date</label><input type="date" name="from_date" class="form-control form-control-sm" value="<%= fromDate %>" /></div>
+    <div class="col-md-3"><label class="form-label small">To Date</label><input type="date" name="to_date" class="form-control form-control-sm" value="<%= toDate %>" /></div>
+    <div class="col-auto"><button class="btn btn-sm btn-primary" type="submit">Apply Range</button></div>
+  </div>
+</form>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <div class="text-muted small">Paid Revenue (Selected Range)</div>
+      <div class="display-6 fw-bold text-success">$<%= revenue.toFixed(2) %></div>
+      <div class="small text-muted"><%= bookingCount %> paid booking(s)</div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-2">Fleet Utilization by Category</h5>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Category</th><th>Active / Total</th><th>Utilization</th></tr></thead>
+        <tbody>
+          <% utilization.forEach(u => { %>
+            <tr><td><%= u.category %></td><td><%= u.active %> / <%= u.total %></td><td><strong><%= u.rate %>%</strong></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card p-4 mb-4">
+  <h4 class="fw-bold mb-3">Manage Vehicles</h4>
+  <table class="table table-sm align-middle">
+    <thead><tr><th>ID</th><th>Vehicle</th><th>Plate</th><th>Category</th><th>Rate</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      <% vehicles.forEach(v => { %>
+        <tr>
+          <td><%= v.id %></td>
+          <td><%= v.make %> <%= v.model %> <%= v.year %></td>
+          <td><%= v.plate %></td>
+          <td><%= v.category %></td>
+          <td>$<%= v.daily_rate.toFixed(2) %></td>
+          <td><span class="badge bg-<%= v.status === 'Retired' ? 'dark' : 'primary' %>"><%= v.status %></span></td>
+          <td>
+            <% if (v.status !== 'Retired') { %>
+              <form action="/admin/vehicles/<%= v.id %>/retire" method="POST" class="d-inline">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Retire</button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<div class="card p-4 mb-4">
+  <h4 class="fw-bold mb-3">All Reservations</h4>
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Ref</th><th>Customer</th><th>Vehicle</th><th>Dates</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      <% bookings.forEach(b => { %>
+        <tr>
+          <td><strong><%= b.ref_code %></strong></td>
+          <td><%= b.first_name %> <%= b.last_name %></td>
+          <td><%= b.make %> <%= b.model %></td>
+          <td><%= b.pickup_date %> → <%= b.return_date %></td>
+          <td>$<%= b.total_price.toFixed(2) %></td>
+          <td><%= b.status %></td>
+          <td>
+            <% if (b.status !== 'Cancelled') { %>
+              <form action="/bookings/<%= b.id %>/cancel" method="POST" class="d-inline">
+                <button class="btn btn-sm btn-danger" type="submit">Cancel</button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<div class="card p-4">
+  <h4 class="fw-bold mb-3">Role-Based Access Control (Users)</h4>
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Change Role</th></tr></thead>
+    <tbody>
+      <% users.forEach(u => { %>
+        <tr>
+          <td><%= u.first_name %> <%= u.last_name %></td>
+          <td><%= u.email %></td>
+          <td><span class="badge bg-secondary"><%= u.role %></span></td>
+          <td>
+            <form action="/admin/users/<%= u.id %>/role" method="POST" class="d-flex gap-1">
+              <select name="role" class="form-select form-select-sm" style="width:130px">
+                <option value="customer" <%= u.role === 'customer' ? 'selected' : '' %>>customer</option>
+                <option value="agent" <%= u.role === 'agent' ? 'selected' : '' %>>agent</option>
+                <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>admin</option>
+              </select>
+              <button class="btn btn-sm btn-outline-primary" type="submit">Update</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('footer') %>

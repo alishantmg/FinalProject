@@ -1,0 +1,52 @@
+<%- include('header', { title: 'My Bookings' }) %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="fw-bold m-0">My Bookings</h2>
+  <div class="btn-group">
+    <a href="/bookings?tab=current" class="btn btn-<%= tab === 'current' ? 'primary' : 'outline-primary' %>">Upcoming / Active</a>
+    <a href="/bookings?tab=previous" class="btn btn-<%= tab === 'previous' ? 'primary' : 'outline-primary' %>">Past / Cancelled</a>
+  </div>
+</div>
+<% if (bookings.length === 0) { %>
+  <div class="card p-4 text-center text-muted">You have no bookings in this tab yet.</div>
+<% } else { %>
+  <div class="card p-3">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Ref</th><th>Vehicle</th><th>Dates</th><th>Add-ons</th><th>Total</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% bookings.forEach(b => { %>
+            <tr>
+              <td><strong><%= b.ref_code %></strong></td>
+              <td><%= b.make %> <%= b.model %> (<%= b.year %>)</td>
+              <td><%= b.pickup_date %> → <%= b.return_date %></td>
+              <td><%= b.addonsList.length ? b.addonsList.join(', ') : '—' %></td>
+              <td>$<%= b.total_price.toFixed(2) %></td>
+              <td>
+                <span class="badge bg-<%= b.status === 'Confirmed' ? 'success' : (b.status === 'Cancelled' ? 'danger' : 'info') %>"><%= b.status %></span>
+                <% if (b.refund_flagged) { %><span class="badge bg-warning text-dark">Refund Flagged</span><% } %>
+              </td>
+              <td>
+                <a href="/invoice/<%= b.id %>" class="btn btn-sm btn-outline-secondary">Invoice</a>
+                <% if (b.status === 'Confirmed') { %>
+                  <form action="/bookings/<%= b.id %>/modify" method="POST" class="d-inline-flex gap-1 align-items-center">
+                    <input type="date" name="pickup_date" value="<%= b.pickup_date %>" class="form-control form-control-sm" style="width:130px" required />
+                    <input type="date" name="return_date" value="<%= b.return_date %>" class="form-control form-control-sm" style="width:130px" required />
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                  </form>
+                  <form action="/bookings/<%= b.id %>/cancel" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-danger" <%= b.canCancel ? '' : 'disabled' %>>Cancel</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% } %>
+<%- include('footer') %>

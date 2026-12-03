@@ -1,0 +1,17 @@
+{
+  "name": "driveeasy-crms",
+  "version": "2.0.0",
+  "description": "DriveEasy Car Rental Management System (COMP 3520) - Pure JS SQLite Edition",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "ejs": "^3.1.10",
+    "express": "^4.21.0",
+    "express-session": "^1.18.0",
+    "sql.js": "^1.12.0"
+  }
+}

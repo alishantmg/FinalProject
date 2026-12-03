@@ -1,0 +1,53 @@
+<%- include('header', { title: 'Register' }) %>
+<div class="card p-4 mx-auto" style="max-width: 680px;">
+  <h3 class="fw-bold mb-3">Create your account</h3>
+  <form action="/register" method="POST" class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">First name *</label>
+      <input type="text" name="first_name" class="form-control <%= errors.first_name ? 'is-invalid' : '' %>" value="<%= form.first_name || '' %>" />
+      <% if (errors.first_name) { %><div class="invalid-feedback"><%= errors.first_name %></div><% } %>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Last name *</label>
+      <input type="text" name="last_name" class="form-control <%= errors.last_name ? 'is-invalid' : '' %>" value="<%= form.last_name || '' %>" />
+      <% if (errors.last_name) { %><div class="invalid-feedback"><%= errors.last_name %></div><% } %>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Email *</label>
+      <input type="email" name="email" class="form-control <%= errors.email ? 'is-invalid' : '' %>" value="<%= form.email || '' %>" />
+      <% if (errors.email) { %><div class="invalid-feedback"><%= errors.email %></div><% } %>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Date of birth</label>
+      <input type="date" name="dob" class="form-control <%= errors.dob ? 'is-invalid' : '' %>" value="<%= form.dob || '' %>" />
+      <% if (errors.dob) { %><div class="invalid-feedback"><%= errors.dob %></div><% } %>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Phone (10 digits)</label>
+      <input type="text" name="phone" class="form-control <%= errors.phone ? 'is-invalid' : '' %>" value="<%= form.phone || '' %>" />
+      <% if (errors.phone) { %><div class="invalid-feedback"><%= errors.phone %></div><% } %>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Driver's licence #</label>
+      <input type="text" name="license_no" class="form-control" value="<%= form.license_no || '' %>" />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Licence expiry</label>
+      <input type="date" name="license_expiry" class="form-control" value="<%= form.license_expiry || '' %>" />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Password *</label>
+      <input type="password" name="password" class="form-control <%= errors.password ? 'is-invalid' : '' %>" />
+      <% if (errors.password) { %><div class="invalid-feedback"><%= errors.password %></div><% } %>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Confirm password *</label>
+      <input type="password" name="confirm_password" class="form-control <%= errors.confirm_password ? 'is-invalid' : '' %>" />
+      <% if (errors.confirm_password) { %><div class="invalid-feedback"><%= errors.confirm_password %></div><% } %>
+    </div>
+    <div class="col-12 mt-3">
+      <button type="submit" class="btn btn-primary fw-semibold">Register</button>
+    </div>
+  </form>
+</div>
+<%- include('footer') %>
