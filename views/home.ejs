@@ -1,0 +1,68 @@
+<%- include('header', { title: 'Search Cars' }) %>
+<div class="card p-4 mb-4 bg-primary bg-opacity-10">
+  <h2 class="fw-bold mb-1">Find the right car for your trip</h2>
+  <p class="text-muted mb-3">Pick your dates and see which vehicles are available with zero double-booking.</p>
+  <form method="GET" action="/" class="row g-3 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Pick-up date</label>
+      <input type="date" name="pickup_date" class="form-control <%= errors.pickup_date ? 'is-invalid' : '' %>" value="<%= query.pickup_date %>" />
+      <% if (errors.pickup_date) { %><div class="invalid-feedback"><%= errors.pickup_date %></div><% } %>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Return date</label>
+      <input type="date" name="return_date" class="form-control <%= errors.return_date ? 'is-invalid' : '' %>" value="<%= query.return_date %>" />
+      <% if (errors.return_date) { %><div class="invalid-feedback"><%= errors.return_date %></div><% } %>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">Vehicle type</label>
+      <select name="category" class="form-select">
+        <option value="All" <%= query.category === 'All' ? 'selected' : '' %>>All types</option>
+        <option value="Economy" <%= query.category === 'Economy' ? 'selected' : '' %>>Economy</option>
+        <option value="SUV" <%= query.category === 'SUV' ? 'selected' : '' %>>SUV</option>
+        <option value="Van" <%= query.category === 'Van' ? 'selected' : '' %>>Van</option>
+        <option value="Luxury" <%= query.category === 'Luxury' ? 'selected' : '' %>>Luxury</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-semibold">Sort</label>
+      <select name="sort" class="form-select">
+        <option value="price_asc" <%= query.sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+        <option value="price_desc" <%= query.sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-primary fw-semibold">Search Vehicles</button>
+    </div>
+  </form>
+</div>
+
+<% if (searched) { %>
+  <h4 class="mb-3">Available Vehicles (<%= vehicles.length %> found)</h4>
+  <% if (vehicles.length === 0) { %>
+    <div class="alert alert-warning">No vehicles available for these dates.</div>
+  <% } else { %>
+    <div class="row g-4">
+      <% vehicles.forEach(v => { %>
+        <div class="col-md-4">
+          <div class="card h-100 p-3">
+            <img src="<%= v.photo_url || 'https://placehold.co/600x350?text=Vehicle+Photo' %>" class="vehicle-img w-100 mb-3" alt="<%= v.make %> <%= v.model %>" />
+            <h5 class="fw-bold mb-1"><%= v.make %> <%= v.model %> <%= v.year %></h5>
+            <p class="text-muted small mb-2"><%= v.category %> • <%= v.seats %> seats • <%= v.transmission %></p>
+            <div class="mt-auto">
+              <div class="fw-bold fs-5">$<%= v.daily_rate.toFixed(2) %> <span class="text-muted fs-6 fw-normal">/ day</span></div>
+              <div class="small text-secondary mb-3">Est. total (<%= v.days %>d w/ tax): <strong>$<%= v.estimatedTotal.toFixed(2) %></strong></div>
+              <a href="/vehicles/<%= v.id %>?pickup_date=<%= query.pickup_date %>&return_date=<%= query.return_date %>" class="btn btn-primary w-100">View Details & Book</a>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+<% } else { %>
+  <div class="row g-4 mt-1">
+    <div class="col-md-4"><div class="card p-3 h-100"><h5 class="fw-bold">1. Search</h5><p class="text-muted mb-0">Pick dates and vehicle type to see free cars and prices.</p></div></div>
+    <div class="col-md-4"><div class="card p-3 h-100"><h5 class="fw-bold">2. Reserve & Pay</h5><p class="text-muted mb-0">Select add-ons, see tax upfront, pay by card, and get an invoice.</p></div></div>
+    <div class="col-md-4"><div class="card p-3 h-100"><h5 class="fw-bold">3. Manage</h5><p class="text-muted mb-0">View upcoming or past bookings and cancel up to 24h ahead.</p></div></div>
+  </div>
+<% } %>
+<%- include('footer') %>

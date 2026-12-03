@@ -1,0 +1,37 @@
+<%- include('header', { title: 'Vehicle Catalogue' }) %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="fw-bold m-0">Vehicle Catalogue</h2>
+  <form method="GET" action="/vehicles" class="d-flex gap-2">
+    <select name="category" class="form-select form-select-sm">
+      <option value="All" <%= query.category === 'All' ? 'selected' : '' %>>All Categories</option>
+      <option value="Economy" <%= query.category === 'Economy' ? 'selected' : '' %>>Economy</option>
+      <option value="SUV" <%= query.category === 'SUV' ? 'selected' : '' %>>SUV</option>
+      <option value="Van" <%= query.category === 'Van' ? 'selected' : '' %>>Van</option>
+      <option value="Luxury" <%= query.category === 'Luxury' ? 'selected' : '' %>>Luxury</option>
+    </select>
+    <select name="sort" class="form-select form-select-sm">
+      <option value="price_asc" <%= query.sort === 'price_asc' ? 'selected' : '' %>>Price Low-High</option>
+      <option value="price_desc" <%= query.sort === 'price_desc' ? 'selected' : '' %>>Price High-Low</option>
+    </select>
+    <button class="btn btn-sm btn-primary" type="submit">Filter</button>
+  </form>
+</div>
+<div class="row g-4">
+  <% vehicles.forEach(v => { %>
+    <div class="col-md-4">
+      <div class="card h-100 p-3">
+        <img src="<%= v.photo_url || 'https://placehold.co/600x350?text=Vehicle+Photo' %>" class="vehicle-img w-100 mb-3" alt="<%= v.make %> <%= v.model %>" />
+        <div class="d-flex justify-content-between align-items-start">
+          <h5 class="fw-bold mb-1"><%= v.make %> <%= v.model %> <%= v.year %></h5>
+          <span class="badge bg-<%= v.status === 'Available' ? 'success' : 'secondary' %>"><%= v.status %></span>
+        </div>
+        <p class="text-muted small mb-2"><%= v.category %> • <%= v.seats %> seats • <%= v.transmission %></p>
+        <div class="mt-auto">
+          <div class="fw-bold fs-5 mb-3">$<%= v.daily_rate.toFixed(2) %> <span class="text-muted fs-6 fw-normal">/ day</span></div>
+          <a href="/vehicles/<%= v.id %>" class="btn btn-primary w-100">View Details</a>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<%- include('footer') %>

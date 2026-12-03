@@ -1,0 +1,4 @@
+﻿node_modules/
+crms.db
+*.db
+.env

@@ -1,0 +1,38 @@
+<%- include('header', { title: 'My Profile' }) %>
+<div class="card p-4 mx-auto" style="max-width: 650px;">
+  <h3 class="fw-bold mb-3">My Profile</h3>
+  <form action="/profile" method="POST" class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">First name</label>
+      <input type="text" name="first_name" class="form-control <%= errors.first_name ? 'is-invalid' : '' %>" value="<%= user.first_name %>" />
+      <% if (errors.first_name) { %><div class="invalid-feedback"><%= errors.first_name %></div><% } %>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Last name</label>
+      <input type="text" name="last_name" class="form-control <%= errors.last_name ? 'is-invalid' : '' %>" value="<%= user.last_name %>" />
+      <% if (errors.last_name) { %><div class="invalid-feedback"><%= errors.last_name %></div><% } %>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Email (cannot be changed)</label>
+      <input type="email" class="form-control" value="<%= user.email %>" disabled />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Phone number (10 digits)</label>
+      <input type="text" name="phone" class="form-control <%= errors.phone ? 'is-invalid' : '' %>" value="<%= user.phone || '' %>" />
+      <% if (errors.phone) { %><div class="invalid-feedback"><%= errors.phone %></div><% } %>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Driver's licence number</label>
+      <input type="text" name="license_no" class="form-control" value="<%= user.license_no || '' %>" />
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Licence expiry date</label>
+      <input type="date" name="license_expiry" class="form-control" value="<%= user.license_expiry || '' %>" />
+    </div>
+    <div class="col-12 mt-3">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a href="/forgot-password" class="btn btn-outline-secondary ms-2">Reset Password</a>
+    </div>
+  </form>
+</div>
+<%- include('footer') %>

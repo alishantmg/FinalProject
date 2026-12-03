@@ -1,0 +1,89 @@
+<%- include('header', { title: vehicle.make + ' ' + vehicle.model }) %>
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="card p-4">
+      <img src="<%= vehicle.photo_url || 'https://placehold.co/600x350?text=Vehicle+Photo' %>" class="vehicle-img w-100 mb-3" style="height:260px" alt="Vehicle" />
+      <h2 class="fw-bold"><%= vehicle.make %> <%= vehicle.model %> <%= vehicle.year %></h2>
+      <hr />
+      <div class="row g-2">
+        <div class="col-6"><strong>Category:</strong> <%= vehicle.category %></div>
+        <div class="col-6"><strong>Seats:</strong> <%= vehicle.seats %></div>
+        <div class="col-6"><strong>Transmission:</strong> <%= vehicle.transmission %></div>
+        <div class="col-6"><strong>Status:</strong> <span class="badge bg-success"><%= vehicle.status %></span></div>
+        <div class="col-6"><strong>Daily Rate:</strong> $<%= vehicle.daily_rate.toFixed(2) %></div>
+        <div class="col-6"><strong>Plate:</strong> <%= vehicle.plate %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card p-4">
+      <h4 class="fw-bold mb-3">Your Reservation & Pricing</h4>
+      <% if (errorMsg) { %>
+        <div class="alert alert-danger"><%= errorMsg %></div>
+      <% } %>
+      <form action="/bookings/prepare" method="POST" id="bookingForm">
+        <input type="hidden" name="vehicle_id" value="<%= vehicle.id %>" />
+        <div class="mb-3">
+          <label class="form-label">Pick-up Date</label>
+          <input type="date" id="pickupDate" name="pickup_date" class="form-control" value="<%= pickup_date %>" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Return Date</label>
+          <input type="date" id="returnDate" name="return_date" class="form-control" value="<%= return_date %>" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Pick-up Location</label>
+          <input type="text" name="location" class="form-control" value="<%= location %>" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Add-ons (per day)</label>
+          <% Object.keys(addonPrices).forEach(name => { %>
+            <div class="form-check">
+              <input class="form-check-input addon-check" type="checkbox" name="addons" value="<%= name %>" data-rate="<%= addonPrices[name] %>" id="addon_<%= name.replace(/\s+/g, '_') %>" />
+              <label class="form-check-label" for="addon_<%= name.replace(/\s+/g, '_') %>">
+                <%= name %> (+$<%= addonPrices[name] %>/day)
+              </label>
+            </div>
+          <% }) %>
+        </div>
+        <hr />
+        <div class="d-flex justify-content-between"><span>Days:</span><strong id="calcDays"><%= days %></strong></div>
+        <div class="d-flex justify-content-between"><span>Subtotal (car + add-ons):</span><strong id="calcSubtotal">$<%= pricing.subtotal.toFixed(2) %></strong></div>
+        <div class="d-flex justify-content-between"><span>Tax (12%):</span><strong id="calcTax">$<%= pricing.taxAmount.toFixed(2) %></strong></div>
+        <div class="d-flex justify-content-between fs-5 mt-2"><span>Total Price:</span><strong class="text-primary" id="calcTotal">$<%= pricing.totalPrice.toFixed(2) %></strong></div>
+        <button type="submit" class="btn btn-primary w-100 mt-3 fw-semibold">Continue to Payment</button>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+  const dailyRate = Number(<%= vehicle.daily_rate %>);
+  const taxRate = Number(<%= taxRate %>);
+  const pickupEl = document.getElementById('pickupDate');
+  const returnEl = document.getElementById('returnDate');
+  const addonEls = document.querySelectorAll('.addon-check');
+
+  function recalc() {
+    const d1 = new Date(pickupEl.value + 'T00:00:00');
+    const d2 = new Date(returnEl.value + 'T00:00:00');
+    let days = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    if (isNaN(days) || days < 1) days = 1;
+
+    let addonPerDay = 0;
+    addonEls.forEach(cb => { if (cb.checked) addonPerDay += Number(cb.dataset.rate); });
+
+    const subtotal = (dailyRate + addonPerDay) * days;
+    const tax = subtotal * taxRate;
+    const total = subtotal + tax;
+
+    document.getElementById('calcDays').textContent = days;
+    document.getElementById('calcSubtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('calcTax').textContent = '$' + tax.toFixed(2);
+    document.getElementById('calcTotal').textContent = '$' + total.toFixed(2);
+  }
+
+  pickupEl.addEventListener('change', recalc);
+  returnEl.addEventListener('change', recalc);
+  addonEls.forEach(cb => cb.addEventListener('change', recalc));
+</script>
+<%- include('footer') %>

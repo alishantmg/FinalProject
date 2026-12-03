@@ -1,0 +1,133 @@
+<%- include('header', { title: 'Agent Operations' }) %>
+<h2 class="fw-bold mb-3">Agent Operations Desk</h2>
+
+<div class="card p-4 mb-4">
+  <h4 class="fw-bold mb-3">Check-out & Return Processing</h4>
+  <form method="GET" action="/agent" class="row g-2 mb-3">
+    <div class="col-md-5">
+      <input type="text" name="ref" class="form-control" placeholder="Search booking reference (BK-...) or customer name" value="<%= searchRef %>" />
+    </div>
+    <div class="col-auto"><button class="btn btn-secondary" type="submit">Find Booking</button></div>
+    <div class="col-auto"><a href="/agent" class="btn btn-outline-secondary">Reset</a></div>
+  </form>
+
+  <% if (bookings.length === 0) { %>
+    <p class="text-muted">No active or confirmed bookings match.</p>
+  <% } else { %>
+    <% bookings.forEach(b => { %>
+      <div class="border rounded p-3 mb-3 bg-light">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <strong><%= b.ref_code %></strong> — <%= b.first_name %> <%= b.last_name %> | <strong><%= b.make %> <%= b.model %></strong> (<%= b.plate %>) | Dates: <%= b.pickup_date %> to <%= b.return_date %>
+          </div>
+          <span class="badge bg-primary"><%= b.status %></span>
+        </div>
+
+        <% if (b.status === 'Confirmed') { %>
+          <form action="/agent/checkout/<%= b.id %>" method="POST" class="row g-2 align-items-end">
+            <div class="col-md-3">
+              <label class="form-label small">Start Odometer (km)</label>
+              <input type="number" name="checkout_odometer" class="form-control form-control-sm" value="12500" required />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small">Fuel Level</label>
+              <input type="text" name="checkout_fuel" class="form-control form-control-sm" value="Full (100%)" required />
+            </div>
+            <div class="col-auto">
+              <button type="submit" class="btn btn-sm btn-success">Complete Check-out</button>
+            </div>
+          </form>
+        <% } else if (b.status === 'In Progress') { %>
+          <form action="/agent/return/<%= b.id %>" method="POST" class="row g-2 align-items-end">
+            <div class="col-md-2">
+              <label class="form-label small">Return Time</label>
+              <input type="datetime-local" name="return_time" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small">End Odometer</label>
+              <input type="number" name="return_odometer" class="form-control form-control-sm" value="12650" required />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small">Fuel</label>
+              <input type="text" name="return_fuel" class="form-control form-control-sm" value="Full" />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small">Damage Notes</label>
+              <input type="text" name="damage_desc" class="form-control form-control-sm" placeholder="None / scratch" />
+            </div>
+            <div class="col-md-1">
+              <label class="form-label small">Dmg $</label>
+              <input type="number" step="0.01" name="damage_cost" class="form-control form-control-sm" value="0" />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small">Photo File</label>
+              <input type="text" name="damage_photo_name" class="form-control form-control-sm" placeholder="img1.jpg" />
+            </div>
+            <div class="col-12 mt-2 d-flex align-items-center gap-3">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="send_to_maintenance" id="maint_<%= b.id %>" />
+                <label class="form-check-label small" for="maint_<%= b.id %>">Send vehicle to Maintenance</label>
+              </div>
+              <button type="submit" class="btn btn-sm btn-primary">Record Return</button>
+            </div>
+          </form>
+        <% } %>
+      </div>
+    <% }) %>
+  <% } %>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card p-4">
+      <h4 class="fw-bold mb-3">Add Vehicle</h4>
+      <form action="/agent/vehicles" method="POST" class="row g-2">
+        <div class="col-6"><input type="text" name="make" class="form-control form-control-sm" placeholder="Make (e.g. Kia)" required /></div>
+        <div class="col-6"><input type="text" name="model" class="form-control form-control-sm" placeholder="Model (e.g. Forte)" required /></div>
+        <div class="col-4"><input type="number" name="year" class="form-control form-control-sm" value="2024" required /></div>
+        <div class="col-4"><input type="text" name="plate" class="form-control form-control-sm" placeholder="Plate" required /></div>
+        <div class="col-4"><input type="number" step="0.01" name="daily_rate" class="form-control form-control-sm" placeholder="Rate $" required /></div>
+        <div class="col-6">
+          <select name="category" class="form-select form-select-sm">
+            <option>Economy</option><option>SUV</option><option>Van</option><option>Luxury</option>
+          </select>
+        </div>
+        <div class="col-6">
+          <select name="transmission" class="form-select form-select-sm">
+            <option>Automatic</option><option>Manual</option>
+          </select>
+        </div>
+        <div class="col-12"><button class="btn btn-sm btn-primary w-100" type="submit">Add Vehicle</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card p-4">
+      <h4 class="fw-bold mb-3">Fleet Status Control</h4>
+      <table class="table table-sm align-middle">
+        <thead><tr><th>Vehicle</th><th>Plate</th><th>Status</th><th>Update Status</th></tr></thead>
+        <tbody>
+          <% vehicles.forEach(v => { %>
+            <tr>
+              <td><%= v.make %> <%= v.model %></td>
+              <td><%= v.plate %></td>
+              <td><span class="badge bg-secondary"><%= v.status %></span></td>
+              <td>
+                <form action="/agent/vehicles/<%= v.id %>/status" method="POST" class="d-flex gap-1">
+                  <select name="status" class="form-select form-select-sm" style="width:130px">
+                    <option <%= v.status === 'Available' ? 'selected' : '' %>>Available</option>
+                    <option <%= v.status === 'Rented' ? 'selected' : '' %>>Rented</option>
+                    <option <%= v.status === 'In Maintenance' ? 'selected' : '' %>>In Maintenance</option>
+                  </select>
+                  <input type="text" name="maintenance_reason" class="form-control form-control-sm" placeholder="Reason" value="<%= v.maintenance_reason || '' %>" style="width:120px" />
+                  <button class="btn btn-sm btn-outline-dark" type="submit">Save</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('footer') %>
