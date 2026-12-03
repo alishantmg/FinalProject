@@ -3,7 +3,7 @@ const path = require('path');
 const bcrypt = require('bcryptjs');
 const initSqlJs = require('sql.js');
 
-const dbPath = path.join(__dirname, 'crms.db');
+const dbPath = process.env.CRMS_DB_PATH || path.join(__dirname, 'crms.db');
 
 let SQL;
 let rawDb;
