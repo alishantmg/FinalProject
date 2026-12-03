@@ -1,0 +1,1 @@
+﻿name: Node.js Testsnnon:n  push:n    branches: [main, develop]n  pull_request:n    branches: [main, develop]nnjobs:n  test:n    runs-on: ubuntu-latestn    steps:n      - uses: actions/checkout@v4n      - uses: actions/setup-node@v4n        with:n          node-version: '24'n          cache: 'npm'n      - run: npm cin      - run: npm testn
