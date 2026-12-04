@@ -44,4 +44,4 @@ jobs:
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
     steps:
       - name: Simulated Deployment
-        run: echo "Deployed DriveEasy CRMS from commit $GITHUB_SHA on branch $GITHUB_REF_NAME"
+        run: echo "The website is successfully deployed (commit $GITHUB_SHA on branch $GITHUB_REF_NAME)"
