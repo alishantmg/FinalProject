@@ -1,0 +1,25 @@
+name: Full CI/CD Pipeline
+`on:` `  push:` `    branches: [main, master]` `  pull_request:` `    branches: [main, master]`
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout committed code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+      - name: Install dependencies and build
+        run: npm ci
+      - name: Verify app entry point syntax
+        run: node --check server.js
+`  test:` `    needs: build` `    runs-on: ubuntu-latest` `    steps:` `      - name: Checkout committed code` `        uses: actions/checkout@v4` `      - name: Set up Node.js` `        uses: actions/setup-node@v4` `        with:` `          node-version: "24"` `          cache: "npm"` `      - name: Install dependencies` `        run: npm ci` `      - name: Run automated tests` `        run: npm test`
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    steps:
+      - name: Simulated Deployment
+        run: echo "Deployed DriveEasy CRMS from commit $GITHUB_SHA on branch $GITHUB_REF_NAME"
